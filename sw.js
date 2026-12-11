@@ -1,6 +1,6 @@
 // Mettre à jour VERSION à chaque ajout ou modification de jeu.
-const VERSION='ludo-v3';
-const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "img/jardin-chantant.jpg", "img/petit-gouter.jpg", "img/bain-des-bestioles.jpg", "img/poisson-bulle.jpg", "img/coloriage-magique.jpg", "img/orchestre.jpg", "img/cache-cache-luciole.jpg", "img/bonhomme-de-neige.jpg", "jeux/jardin-chantant/", "jeux/petit-gouter/", "jeux/bain-des-bestioles/", "jeux/poisson-bulle/", "jeux/coloriage-magique/", "jeux/orchestre/", "jeux/cache-cache-luciole/", "jeux/bonhomme-de-neige/"];
+const VERSION='ludo-v4';
+const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "img/jardin-chantant.jpg", "img/petit-gouter.jpg", "img/bain-des-bestioles.jpg", "img/poisson-bulle.jpg", "img/coloriage-magique.jpg", "img/orchestre.jpg", "img/cache-cache-luciole.jpg", "img/bonhomme-de-neige.jpg", "img/feu-artifice.jpg", "img/ballons.jpg", "img/dessin-miroir.jpg", "jeux/jardin-chantant/", "jeux/petit-gouter/", "jeux/bain-des-bestioles/", "jeux/poisson-bulle/", "jeux/coloriage-magique/", "jeux/orchestre/", "jeux/cache-cache-luciole/", "jeux/bonhomme-de-neige/", "jeux/feu-artifice/", "jeux/ballons/", "jeux/dessin-miroir/"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
