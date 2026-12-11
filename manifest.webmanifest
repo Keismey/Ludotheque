@@ -1,10 +1,10 @@
 {
-  "id": "/ludotheque/",
+  "id": "./",
   "name": "Ludothèque",
   "short_name": "Mes jeux",
   "lang": "fr",
-  "start_url": "/ludotheque/",
-  "scope": "/ludotheque/",
+  "start_url": "./",
+  "scope": "./",
   "display": "fullscreen",
   "orientation": "any",
   "background_color": "#7fd3ff",
