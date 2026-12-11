@@ -1,0 +1,15 @@
+// Mettre à jour VERSION à chaque ajout ou modification de jeu.
+const VERSION='ludo-v1';
+const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "img/jardin-chantant.jpg", "img/petit-gouter.jpg", "img/bain-des-bestioles.jpg", "img/poisson-bulle.jpg", "img/coloriage-magique.jpg", "img/orchestre.jpg", "img/cache-cache-luciole.jpg", "img/bonhomme-de-neige.jpg", "jeux/jardin-chantant/", "jeux/petit-gouter/", "jeux/bain-des-bestioles/", "jeux/poisson-bulle/", "jeux/coloriage-magique/", "jeux/orchestre/", "jeux/cache-cache-luciole/", "jeux/bonhomme-de-neige/"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET')return;
+  const u=new URL(e.request.url);
+  if(u.origin===location.origin){
+    // réseau d'abord pour recevoir les nouveautés, cache si hors connexion
+    e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(VERSION).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname))));
+  } else if(u.host.includes('fonts.g')){
+    e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const cp=res.clone();caches.open(VERSION).then(c=>c.put(e.request,cp));return res})));
+  }
+});
