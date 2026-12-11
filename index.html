@@ -73,7 +73,7 @@ JEUX.forEach((j,i)=>{const a=document.createElement('a');a.className='tile';a.hr
 // petit « pop » joyeux au toucher
 let AC;grid.addEventListener('pointerdown',e=>{if(!e.target.closest('.tile'))return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
   o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(1100,t+.12);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.22)}catch(_){}});
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
 </script>
 </body>
 </html>
