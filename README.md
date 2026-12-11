@@ -12,4 +12,4 @@ Page d'accueil : `index.html`, avec une grosse vignette par jeu.
 
 Le site est une PWA : on peut l'installer sur l'écran d'accueil, et tous les jeux marchent ensuite sans connexion.
 
-Dans chaque jeu, l'espace parent (cadenas à maintenir 2 secondes) contient le bouton « Retour aux jeux ».
+Dans chaque jeu, une croix rouge sous le cadenas (lien `id="bX"` vers `../../`, à copier juste après la ligne du cadenas) ramène à l'accueil. L'espace parent (cadenas à maintenir 2 secondes) contient aussi le bouton « Retour aux jeux ».
