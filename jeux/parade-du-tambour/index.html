@@ -7,7 +7,7 @@
 <title>La Parade du Tambour</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>
-/* Plein écran, des tambours à jouer en rythme, dessinés en canvas. Monde unique (pas de thème sombre, choix délibéré). */
+/* Plein écran, Plein écran, des tambours à jouer en rythme, dessinés en canvas. Monde unique (pas de thème sombre, choix délibéré). */
 :root{
   --mur:#ffd9ec; --nappe:#ff6b81; --bois:#c98a55; --creme:#fffaf0; --encre:#3a2245; --vert:#43c463;
   --font: "Baloo 2", "Comic Sans MS", system-ui, sans-serif;
@@ -186,7 +186,7 @@ const RAIN=['#ff5a7a','#ffb340','#ffd23f','#5fcf4f','#4fb8ff','#9a7bff'];
 const DCOL=[['#ff5a5a','#ffe0e0'],['#4fa8ff','#dff0ff']];
 let level=0, stars=0, hits=0, phase='intro', phaseT=0, balls=[], nextSpawn=1.2, pat=0, missRun=0, drums=[{sq:0,sh:0},{sq:0,sh:0}], marchers=[], arm=[0,0];
 const land=()=>W>H*1.05;
-function cfg(){return[{n:1,gap:1.7,dur:2.6,win:.34,pat:[1]},{n:1,gap:1.2,dur:2.1,win:.28,pat:[1,1,.5,.5,1,1]},{n:2,gap:1.5,dur:2.4,win:.3,pat:[1]},{n:2,gap:1.1,dur:2.0,win:.26,pat:[1,1,.5,.5,1]}][level]}
+function cfg(){return[{n:1,gap:1.7,dur:2.2,win:.34,pat:[1]},{n:1,gap:1.2,dur:1.7,win:.28,pat:[1,1,.5,.5,1,1]},{n:2,gap:1.5,dur:2.2,win:.3,pat:[1]},{n:2,gap:1.1,dur:1.8,win:.26,pat:[1,1,.5,.5,1]}][level]}
 function layout(){
   DPR=Math.min(window.devicePixelRatio||1,2.5); W=innerWidth; H=innerHeight;
   cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -203,20 +203,18 @@ function update(dt){
   T+=dt; phaseT+=dt;
   for(let i=timers.length-1;i>=0;i--){timers[i].t-=dt;if(timers[i].t<=0){const f=timers[i].fn;timers.splice(i,1);f()}}
   const c=cfg();drums.forEach(d=>{d.sq=Math.max(0,d.sq-dt*4);d.sh=Math.max(0,d.sh-dt)});arm=arm.map(a=>Math.max(0,a-dt*5));
-  if(phase==='play'&&started){nextSpawn-=dt;if(nextSpawn<=0){const k=c.pat[pat%c.pat.length];pat++;nextSpawn+=c.gap*k;
+  if(phase==='play'&&started&&!balls.some(b=>b.state==='fall'||b.state==='wait')){nextSpawn-=dt;if(nextSpawn<=0){pat++;nextSpawn=.35;
       const side=c.n===1?0:(Math.random()<.5?0:1);balls.push({side,t0:T,dur:c.dur,ta:T+c.dur,state:'fall',col:c.n===1?pick(RAIN):DCOL[side][0],tick:false})}}
-  const win=c.win+Math.min(.12,missRun*.04);
-  balls.forEach(b=>{if(!b.tick&&T>=b.ta){b.tick=true;if(AC)SFX.tick()}
-    if(b.state==='fall'&&T-b.ta>win){b.state='miss';b.tEnd=T;missRun++}});
+  balls.forEach(b=>{if(b.state==='fall'&&T>=b.ta){b.state='wait';b.tw=T;if(AC)SFX.tick()}});
   for(let i=balls.length-1;i>=0;i--){const b=balls[i];if((b.state==='miss'&&T-b.tEnd>1)||(b.state==='hit'&&T-b.tEnd>.4))balls.splice(i,1)}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life+=dt;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;if(p.life>p.max)parts.splice(i,1)}
 }
-function ballY(b){const d=drumXY(b.side),p=(T-b.t0)/b.dur;return laneTop()+(d.top-laneTop())*p}
-function hitDrum(side){const c=cfg(),d=drumXY(side),win=c.win+Math.min(.12,missRun*.04);drums[side].sq=1;arm[side]=1;
-  let best=null,bd=1e9;balls.forEach(b=>{if(b.state!=='fall'||b.side!==side)return;const e=Math.abs(T-b.ta);if(e<bd){bd=e;best=b}});
-  if(best&&bd<=win){best.state='hit';best.tEnd=T;missRun=0;SFX.boom();burst(d.x,d.top,[best.col,'#ffffff','#ffd23f'],16,'star',260);rings.push({x:d.x,y:d.top,r:d.R,t:0,c:best.col});
+function ballY(b){const d=drumXY(b.side),p=b.state==='wait'?1:(T-b.t0)/b.dur;if(b.state==='wait')return d.top-Math.abs(Math.sin((T-b.tw)*5))*d.R*.12;return laneTop()+(d.top-laneTop())*p}
+function hitDrum(side){const c=cfg(),d=drumXY(side);drums[side].sq=1;arm[side]=1;
+  const best=balls.find(b=>b.side===side&&(b.state==='wait'||(b.state==='fall'&&b.ta-T<.45)));
+  if(best){best.state='hit';best.tEnd=T;missRun=0;SFX.boom();burst(d.x,d.top,[best.col,'#ffffff','#ffd23f'],16,'star',260);rings.push({x:d.x,y:d.top,r:d.R,t:0,c:best.col});
     hits++;if(hits%5===0)gainStar();return}
-  if(c.n===2){const o=balls.find(b=>b.state==='fall'&&b.side!==side&&Math.abs(T-b.ta)<=win);if(o){drums[side].sh=.4;SFX.nope();return}}
+  if(c.n===2){const o=balls.find(b=>(b.state==='wait'||b.state==='fall')&&b.side!==side);if(o){drums[side].sh=.4;SFX.nope();return}}
   SFX.thump()}
 function gainStar(){stars++;SFX.star();const s=starSlot(stars-1);burst(s.x,s.y,['#ffd23f','#fff'],12,'star',180);
   marchers.push({a:2+marchers.length%7,t:0});later(.25,()=>SFX.join());
@@ -259,7 +257,7 @@ function render(){
   if(phase!=='party')for(let s=0;s<n;s++){const d=drumXY(s);ctx.setLineDash([3*U,9*U]);ctx.strokeStyle='rgba(150,100,170,.35)';ctx.lineWidth=4*U;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(d.x,laneTop());ctx.lineTo(d.x,d.top-d.R*.4);ctx.stroke();ctx.setLineDash([])}
   for(let s=0;s<n;s++)drawDrum(s);
   for(let s=0;s<n;s++)drawDrummer(s);
-  if(phase!=='party')for(let s=0;s<n;s++){const d=drumXY(s);const near=balls.some(b=>b.state==='fall'&&b.side===s&&Math.abs(T-b.ta)<c.win);
+  if(phase!=='party')for(let s=0;s<n;s++){const d=drumXY(s);const wb=balls.find(b=>b.state==='wait'&&b.side===s),near=!!wb;if(wb&&T-wb.tw>2.5){const k=.5+.5*Math.sin(T*8);ctx.beginPath();ctx.arc(d.x,d.y,d.R*(1.25+k*.1),0,7);ctx.fillStyle='rgba(255,220,80,'+(.15+k*.2)+')';ctx.fill()}
     ctx.beginPath();ctx.ellipse(d.x,d.top-d.R*.02,d.R*.55,d.R*.2,0,0,7);ctx.strokeStyle=near?'rgba(255,190,0,.95)':'rgba(255,255,255,.9)';ctx.lineWidth=(near?5:3)*U;ctx.stroke()}
   // notes qui tombent
   balls.forEach(b=>{const d=drumXY(b.side),r=d.R*.3;if(b.state==='hit')return;let y=ballY(b),a=1,x=d.x;
@@ -288,7 +286,7 @@ function drawParticles(){
   ctx.globalAlpha=1;
 }
 // pour les tests
-function nextBall(){const b=balls.filter(b=>b.state==='fall').sort((a,b)=>a.ta-b.ta)[0];return b?{side:b.side,dt:b.ta-T}:null}
+function nextBall(){const b=balls.filter(b=>b.state==='fall'||b.state==='wait').sort((a,b)=>a.ta-b.ta)[0];return b?{side:b.side,dt:b.ta-T}:null}
 
 /* ---------- Doigt / souris ---------- */
 function click(x,y){if(phase!=='play'){SFX.tink();burst(x,y,['#fff','#ffd23f'],5,'star',120);return}
